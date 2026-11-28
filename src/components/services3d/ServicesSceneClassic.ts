@@ -654,6 +654,10 @@ export async function createServicesScene(container: HTMLElement, opts: { reduce
       m.mats.forEach((mt) => {
         (mt as MeshBasicMaterial).opacity = (mt.userData.base as number) * e;
         mt.visible = e > 0.004;
+        // a model that's fading must not hide what's behind it: while it's see-through it stops
+        // writing depth, or its invisible pieces punch background-coloured holes in the next model
+        if (mt.userData.depth === undefined) mt.userData.depth = mt.depthWrite;
+        mt.depthWrite = (mt.userData.depth as boolean) && e > 0.98;
       });
       m.update(reduce ? 1.2 : t, e);
     });
